@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日文學習 Hub · 同 Motoko 溝通計劃</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tab-strip::-webkit-scrollbar { height: 4px; }
+    .tab-strip::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
+    .card-flip-enter { animation: cardIn 0.22s ease-out; }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    ruby rt { font-size: 0.55em; color: var(--muted-foreground); font-weight: 500; }
+    .btn-press:active { transform: scale(0.97); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div class="space-y-1 min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+            🇯🇵 廣東話 → 日文實戰
+          </span>
+          <span id="header-date" class="text-xs text-[var(--muted-foreground)]"></span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">同 Motoko 溝通計劃</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">每日 15–20 分鐘 · 同 Motoko 溝通 + 1 月日本旅行生存句 · 善用廣東話優勢</p>
+      </div>
+
+      <!-- Compact Stats -->
+      <div class="grid grid-cols-3 gap-2 shrink-0">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 py-2 text-center">
+          <div id="stat-streak" class="text-lg font-bold tabular-nums text-[var(--primary)]">0</div>
+          <div class="text-xs text-[var(--muted-foreground)]">連續打卡</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 py-2 text-center">
+          <div id="stat-mastered" class="text-lg font-bold tabular-nums text-[var(--success)]">0/68</div>
+          <div class="text-xs text-[var(--muted-foreground)]">熟記字卡</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 py-2 text-center">
+          <div id="stat-today" class="text-lg font-bold tabular-nums">0%</div>
+          <div class="text-xs text-[var(--muted-foreground)]">今日任務</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Voice Notice -->
+    <div id="voice-warning" class="hidden bg-[var(--card)] border border-[var(--warning)] rounded-xl px-3.5 py-2.5 text-xs text-[var(--foreground)] flex items-start gap-2">
+      <span>🔊</span>
+      <span>呢個瀏覽器暫時偵測唔到內建日文語音（`ja-JP`），撳發音可能會用預設聲線或者冇聲；建議用 Chrome / Safari / Edge 打開，聽發音效果最好！</span>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="tab-strip flex gap-1.5 overflow-x-auto whitespace-nowrap pb-1 border-b border-[var(--border)]" aria-label="主要功能分頁">
+      <button data-tab="today" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium transition btn-press cursor-pointer">今日任務</button>
+      <button data-tab="cards" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium transition btn-press cursor-pointer">常用句字卡</button>
+      <button data-tab="kana" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium transition btn-press cursor-pointer">五十音快測</button>
+      <button data-tab="dialogue" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium transition btn-press cursor-pointer">模擬傾計</button>
+      <button data-tab="roadmap" class="tab-btn px-3.5 py-2 rounded-lg text-sm font-medium transition btn-press cursor-pointer">計劃與分工</button>
+    </nav>
+
+    <!-- TAB: TODAY -->
+    <section id="tab-today" class="tab-panel space-y-4">
+      <!-- Featured Daily Phrase -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">今日實戰 1 句</span>
+            <span id="daily-cat" class="text-xs text-[var(--muted-foreground)]"></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-daily-shuffle" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] bg-[var(--content)] hover:opacity-80 transition cursor-pointer">換一句</button>
+          </div>
+        </div>
+
+        <div class="space-y-2 py-2">
+          <div id="daily-jp" class="text-2xl sm:text-3xl font-bold leading-snug"></div>
+          <div id="daily-kana" class="text-sm text-[var(--muted-foreground)]"></div>
+          <div id="daily-romaji" class="text-xs font-mono text-[var(--link)]"></div>
+          <div id="daily-zh" class="text-base sm:text-lg font-medium pt-1"></div>
+          <div id="daily-tip" class="text-xs sm:text-sm text-[var(--muted-foreground)] bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-daily-speak" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition btn-press cursor-pointer">
+            ▶ 正常讀
+          </button>
+          <button id="btn-daily-slow" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-80 transition btn-press cursor-pointer">
+            🐢 慢速讀
+          </button>
+          <button id="btn-daily-done" class="ml-auto px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] hover:opacity-80 transition btn-press cursor-pointer">
+            我已同 Motoko 講咗！
+          </button>
+        </div>
+      </div>
+
+      <!-- Daily Checklist -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base font-semibold">每日 15 分鐘執行清單</h2>
+          <span id="checklist-count" class="text-xs font-medium text-[var(--muted-foreground)] tabular-nums">0 / 4 完成</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-[var(--content)] overflow-hidden border border-[var(--card-border)]">
+          <div id="checklist-bar" class="h-full bg-[var(--success)] transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <div id="checklist-items" class="space-y-2 pt-1"></div>
+      </div>
+
+      <!-- Practice Log / Memo for AI Coach -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h2 class="text-base font-semibold">今日新字／唔明嘅筆記</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">記低 Motoko 講過你唔明嘅字，複製返去 chat 俾我，我幫你拆解同整新字卡。</p>
+          </div>
+          <button id="btn-copy-memo" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-80 transition cursor-pointer">
+            複製俾 AI 教練
+          </button>
+        </div>
+        <textarea id="daily-memo" rows="3" placeholder="例如：Motoko 啱啱 send 咗『ちょっと待っててね』，點解有兩個 て？&#10;或者我想學點講：『我買咗你最鍾意嘅士多啤梨蛋糕』" class="w-full rounded-xl p-3 text-sm bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"></textarea>
+        <div id="memo-toast" class="text-xs text-[var(--success)] hidden"></div>
+      </div>
+    </section>
+
+    <!-- TAB: FLASHCARDS -->
+    <section id="tab-cards" class="tab-panel hidden space-y-4">
+      <!-- Filter & Mode Bar -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="card-cats"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--card-border)]">
+          <div class="flex items-center gap-1.5 bg-[var(--content)] p-1 rounded-lg border border-[var(--card-border)]">
+            <button data-mode="srs" class="card-mode-btn px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition">翻牌 SRS</button>
+            <button data-mode="list" class="card-mode-btn px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition">清單瀏覽</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="opt-romaji" class="accent-[var(--primary)]" checked />
+              <span>Romaji</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="opt-kanji" class="accent-[var(--primary)]" checked />
+              <span>漢字</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="opt-due" class="accent-[var(--primary)]" />
+              <span>只睇待複習</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- SRS Deck View -->
+      <div id="srs-view" class="space-y-3">
+        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] px-1">
+          <span id="srs-counter">第 1 / 40 張</span>
+          <span id="srs-due-badge" class="tabular-nums"></span>
+        </div>
+
+        <div id="srs-card-box" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-8 min-h-[270px] flex flex-col justify-between gap-5 cursor-pointer select-none transition hover:border-[var(--primary)]">
+          <!-- Front / Back dynamically injected -->
+        </div>
+
+        <!-- Card Action Controls -->
+        <div id="srs-controls-front" class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex gap-2">
+            <button id="btn-srs-prev" class="px-3 py-2 rounded-xl text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:opacity-80 cursor-pointer">← 上一張</button>
+            <button id="btn-srs-next" class="px-3 py-2 rounded-xl text-xs font-medium border border-[var(--border)] bg-[var(--card)] hover:opacity-80 cursor-pointer">下一張 →</button>
+          </div>
+          <button id="btn-srs-flip" class="px-5 py-2.5 rounded-xl text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 btn-press cursor-pointer">
+            睇答案同貼士 (Space)
+          </button>
+        </div>
+
+        <div id="srs-controls-back" class="hidden grid grid-cols-3 gap-2">
+          <button data-rate="again" class="srs-rate-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-[var(--error)] text-[var(--error)] bg-[var(--card)] hover:opacity-85 btn-press cursor-pointer">
+            生疏 · 再嚟
+          </button>
+          <button data-rate="good" class="srs-rate-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium border border-[var(--warning)] text-[var(--warning)] bg-[var(--card)] hover:opacity-85 btn-press cursor-pointer">
+            有印象 · 1日後
+          </button>
+          <button data-rate="easy" class="srs-rate-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-[var(--success)] text-[var(--primary-foreground)] hover:opacity-90 btn-press cursor-pointer">
+            記住咗 · 3日+
+          </button>
+        </div>
+
+        <div class="flex justify-end pt-1">
+          <button id="btn-srs-reset" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)] underline cursor-pointer">重設字卡進度</button>
+        </div>
+      </div>
+
+      <!-- List View -->
+      <div id="list-view" class="hidden space-y-2.5"></div>
+    </section>
+
+    <!-- TAB: KANA QUIZ & CHART -->
+    <section id="tab-kana" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 bg-[var(--content)] p-1 rounded-lg border border-[var(--card-border)]">
+          <button data-kmode="quiz" class="kana-mode-btn px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition">快測特訓</button>
+          <button data-kmode="chart" class="kana-mode-btn px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition">五十音速查</button>
+        </div>
+        <div id="kana-quiz-filter" class="flex items-center gap-1.5 text-xs">
+          <button data-kset="confused" class="kset-btn px-2.5 py-1 rounded-lg border cursor-pointer transition">易混淆字</button>
+          <button data-kset="hiragana" class="kset-btn px-2.5 py-1 rounded-lg border cursor-pointer transition">全部平假名</button>
+          <button data-kset="katakana" class="kset-btn px-2.5 py-1 rounded-lg border cursor-pointer transition">全部片假名</button>
+        </div>
+        <div id="kana-chart-filter" class="hidden flex items-center gap-1.5 text-xs">
+          <button data-cset="hiragana" class="cset-btn px-2.5 py-1 rounded-lg border cursor-pointer transition">平假名</button>
+          <button data-cset="katakana" class="cset-btn px-2.5 py-1 rounded-lg border cursor-pointer transition">片假名</button>
+        </div>
+      </div>
+
+      <!-- Kana Quiz View -->
+      <div id="kana-quiz-view" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-7 space-y-5 text-center">
+        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+          <span id="kq-badge">易混淆特訓</span>
+          <span id="kq-score" class="tabular-nums font-medium">答啱 0 / 0 · 連勝 0</span>
+        </div>
+
+        <div class="space-y-3 py-2">
+          <div id="kq-char" class="text-7xl sm:text-8xl font-bold leading-none py-2"></div>
+          <div class="flex justify-center gap-2">
+            <button id="btn-kq-speak" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-80 cursor-pointer">
+              ▶ 聽讀音
+            </button>
+          </div>
+          <p id="kq-prompt" class="text-xs sm:text-sm text-[var(--muted-foreground)]">呢個假名點讀？（揀啱個讀音）</p>
+        </div>
+
+        <div id="kq-options" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-xl mx-auto"></div>
+
+        <div id="kq-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm text-left max-w-xl mx-auto border"></div>
+
+        <div>
+          <button id="btn-kq-next" class="hidden px-5 py-2 rounded-xl text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 btn-press cursor-pointer">
+            下一題 →
+          </button>
+        </div>
+      </div>
+
+      <!-- Kana Chart View -->
+      <div id="kana-chart-view" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <p class="text-xs text-[var(--muted-foreground)]">撳任何一個假名即刻聽讀音同睇粵語記憶口訣。</p>
+          <span id="kc-selected" class="text-xs font-medium text-[var(--link)]"></span>
+        </div>
+        <div id="kana-grid" class="grid grid-cols-5 gap-2"></div>
+        <div id="kana-chart-tip" class="hidden bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3 text-xs sm:text-sm"></div>
+      </div>
+    </section>
+
+    <!-- TAB: DIALOGUE SIMULATOR -->
+    <section id="tab-dialogue" class="tab-panel hidden space-y-4">
+      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="dialogue-picker"></div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2 border-b border-[var(--card-border)] pb-3">
+          <div>
+            <h2 id="dlg-title" class="text-base font-semibold"></h2>
+            <p id="dlg-desc" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+          <button id="btn-dlg-restart" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] bg-[var(--content)] hover:opacity-80 cursor-pointer shrink-0">由頭再試</button>
+        </div>
+
+        <div id="dlg-messages" class="space-y-3"></div>
+        <div id="dlg-choices" class="space-y-2 pt-2 border-t border-[var(--card-border)]"></div>
+        <div id="dlg-feedback" class="hidden rounded-xl p-3.5 text-xs sm:text-sm border"></div>
+      </div>
+    </section>
+
+    <!-- TAB: ROADMAP & DIVISION OF LABOR -->
+    <section id="tab-roadmap" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+          <h3 class="text-sm font-bold flex items-center gap-1.5">🤖 我（AI 教練）負責</h3>
+          <ul class="text-xs sm:text-sm text-[var(--muted-foreground)] space-y-1.5 list-disc list-inside">
+            <li>隨時幫你將廣東話譯成自然情侶日文（タメ口）</li>
+            <li>拆解助詞、動詞變化同 Motoko 講過嘅句子</li>
+            <li>幫呢個工具加新字卡、新情景同新測驗</li>
+            <li>陪你用純文字模擬傾計、執自然度</li>
+          </ul>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+          <h3 class="text-sm font-bold flex items-center gap-1.5">💪 你（執行者）負責</h3>
+          <ul class="text-xs sm:text-sm text-[var(--muted-foreground)] space-y-1.5 list-disc list-inside">
+            <li>每日 15–20 分鐘打卡（字卡 + 五十音快測）</li>
+            <li>撳語音制跟住讀出聲（Shadowing）</li>
+            <li>每日主動用 1 句新學嘅日文同 Motoko 溝通</li>
+            <li>記低唔明嘅字，掉返嚟俾我幫你變教材</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-semibold">4 週起步里程碑（可打卡）</h2>
+          <span id="roadmap-progress" class="text-xs text-[var(--muted-foreground)] tabular-nums"></span>
+        </div>
+        <div id="roadmap-weeks" class="space-y-3"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+        <h2 class="text-base font-semibold">常用指令（撳一下即複製返去問我）</h2>
+        <div id="quick-prompts" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        <div id="prompt-toast" class="text-xs text-[var(--success)] hidden"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // ==============================
+    // DATA: 40 Curated Phrases for Motoko
+    // ==============================
+    const CATEGORIES = [
+      { id: 'all', label: '全部 (68)' },
+      { id: 'care', label: '日常關心' },
+      { id: 'affection', label: '表達心意' },
+      { id: 'dating', label: '約會計劃' },
+      { id: 'rescue', label: '聽唔明求救' },
+      { id: 'cantonese', label: '粵語音讀外掛' },
+      { id: 'travel_food', label: '🍜 旅行・餐廳買嘢' },
+      { id: 'travel_go', label: '🧣 旅行・交通冬天' },
+      { id: 'sendai_friends', label: '🤝 仙台・見朋友' }
+    ];
+
+    const PHRASES = [
+      // 日常關心
+      {
+        id: 'c1', cat: 'care',
+        jp: 'おはよう！よく寝た？', kana: 'おはよう！よく ねた？',
+        romaji: 'Ohayō! Yoku neta?', zh: '早晨！瞓得好唔好？',
+        polite: 'おはようございます。よく寝ましたか？',
+        tip: '「寝た」係「寝る（瞓覺）」嘅過去式口語，朝早問 Motoko 最親切！'
+      },
+      {
+        id: 'c2', cat: 'care',
+        jp: 'もう家に着いた？', kana: 'もう いえに ついた？',
+        romaji: 'Mō ie ni tsuita?', zh: '返到屋企未？',
+        polite: 'もう家に着きましたか？',
+        tip: '「もう」= 已經；「家（いえ）」= 屋企；「着いた」= 到咗。送佢返屋企後 send 呢句勁加分！'
+      },
+      {
+        id: 'c3', cat: 'care',
+        jp: '今日もお疲れ様！', kana: 'きょうも おつかれさま！',
+        romaji: 'Kyō mo otsukaresama!', zh: '今日都辛苦晒啦！',
+        polite: '今日もお疲れ様でした。',
+        tip: '日本人每日必講嘅萬能暖心句。「も」係「都」，代表「今日都一樣辛苦咗」。'
+      },
+      {
+        id: 'c4', cat: 'care',
+        jp: 'お腹すいた？何か食べようか', kana: 'おなか すいた？なにか たべようか',
+        romaji: 'Onaka suita? Nanika tabeyō ka', zh: '肚餓未？不如食啲嘢？',
+        polite: 'お腹は空きましたか？何か食べましょうか。',
+        tip: '「～ようか」= 不如一齊…好唔好？提議做任何事都用得。'
+      },
+      {
+        id: 'c5', cat: 'care',
+        jp: 'ちゃんと食べた？', kana: 'ちゃんと たべた？',
+        romaji: 'Chanto tabeta?', zh: '有冇好好食飯？',
+        polite: 'ちゃんと食べましたか？',
+        tip: '「ちゃんと」解「好好地、規矩地」。廣東人最鍾意問「食咗飯未」，日文呢句最傳神！'
+      },
+      {
+        id: 'c6', cat: 'care',
+        jp: '大丈夫？無理しないでね', kana: 'だいじょうぶ？むり しないでね',
+        romaji: 'Daijōbu? Muri shinaide ne', zh: '冇事嘛？唔好太勉強自己呀',
+        polite: '大丈夫ですか？無理しないでくださいね。',
+        tip: '「無理（むり）」粵語都常用（勉強）；「しないでね」= 唔好做…呀（溫柔叮嚀）。'
+      },
+      {
+        id: 'c7', cat: 'care',
+        jp: '気をつけてね', kana: 'きを つけてね',
+        romaji: 'Ki o tsukete ne', zh: '小心啲呀',
+        polite: '気をつけてくださいね。',
+        tip: '佢出門、返工或者返屋企時講呢句，尾音加個「ね」感覺溫柔好多。'
+      },
+      {
+        id: 'c8', cat: 'care',
+        jp: 'おやすみ、いい夢見てね', kana: 'おやすみ、いい ゆめ みてね',
+        romaji: 'Oyasumi, ii yume mite ne', zh: '早抖，發個好夢呀',
+        polite: 'おやすみなさい。いい夢を見てくださいね。',
+        tip: '「いい」= 好；「夢（ゆめ）」= 夢；日文發夢係用「見る（睇）」！'
+      },
+      // 表達心意
+      {
+        id: 'a1', cat: 'affection',
+        jp: 'ありがとう！本当に助かる', kana: 'ありがとう！ほんとうに たすかる',
+        romaji: 'Arigatō! Hontō ni tasukaru', zh: '多謝！真係幫咗我大忙',
+        polite: 'ありがとうございます。本当に助かります。',
+        tip: '比普通講「ありがとう」更有誠意，對方幫你解釋日文或者安排嘢時超啱用！'
+      },
+      {
+        id: 'a2', cat: 'affection',
+        jp: 'すごく美味しい！', kana: 'すごく おいしい！',
+        romaji: 'Sugoku oishii!', zh: '好好味呀！',
+        polite: 'すごく美味しいです。',
+        tip: '輕鬆版亦可以講「めっちゃ美味しい！」（偏年輕/關西風），標準溫柔講法用「すごく」。'
+      },
+      {
+        id: 'a3', cat: 'affection',
+        jp: '会えて嬉しい', kana: 'あえて うれしい',
+        romaji: 'Aete ureshii', zh: '見到你我好開心',
+        polite: '会えて嬉しいです。',
+        tip: '「会える」係「見到」；「嬉しい」= 開心。一見到 Motoko 講呢句包佢甜笑！'
+      },
+      {
+        id: 'a4', cat: 'affection',
+        jp: '会いたいな', kana: 'あいたいな',
+        romaji: 'Aitai na', zh: '好掛住你／好想見你',
+        polite: '会いたいですね。',
+        tip: '「～たい」= 想做…；尾音加「な」係好柔軟嘅自言自語撒嬌語氣，超自然！'
+      },
+      {
+        id: 'a5', cat: 'affection',
+        jp: '今日すごく可愛いね', kana: 'きょう すごく かわいいね',
+        romaji: 'Kyō sugoku kawaii ne', zh: '你今日好可愛呀',
+        polite: '今日もとても可愛いですね。',
+        tip: '「ね」係尋求共鳴嘅尾音，讚人髮型、衫或者笑容都啱用。'
+      },
+      {
+        id: 'a6', cat: 'affection',
+        jp: '楽しいね！', kana: 'たのしいね！',
+        romaji: 'Tanoshii ne!', zh: '好開心／好好玩呀！',
+        polite: '楽しいですね！',
+        tip: '同「嬉しい」唔同：嬉しい係「心入面感動/高興」，楽しい係「成件事/氣氛好好玩」。'
+      },
+      {
+        id: 'a7', cat: 'affection',
+        jp: 'いつでも聞くよ', kana: 'いつでも きくよ',
+        romaji: 'Itsudemo kiku yo', zh: '我隨時都聽你講呀',
+        polite: 'いつでも聞きますよ。',
+        tip: '「いつでも」= 任何時候；「聞く（きく）」= 聽。佢想呻嘢時講呢句好安心。'
+      },
+      {
+        id: 'a8', cat: 'affection',
+        jp: '好きだよ', kana: 'すきだよ',
+        romaji: 'Suki da yo', zh: '我鍾意你呀',
+        polite: '好きです。',
+        tip: '「だよ」係男仔常用溫柔肯定語氣（女仔通常會省略「だ」直接講「好きよ」）。'
+      },
+      // 約會計劃
+      {
+        id: 'd1', cat: 'dating',
+        jp: '今週末、予定ある？', kana: 'こんしゅうまつ、よてい ある？',
+        romaji: 'Konshūmatsu, yotei aru?', zh: '呢個 weekend 有冇安排？',
+        polite: '今週末、予定はありますか？',
+        tip: '「予定（よてい）」粵語音近「預定」！即係計劃/行程，極易記。'
+      },
+      {
+        id: 'd2', cat: 'dating',
+        jp: '何食べたい？', kana: 'なに たべたい？',
+        romaji: 'Nani tabetai?', zh: '你想食咩呀？',
+        polite: '何を食べたいですか？',
+        tip: '口語通常會省咗助詞「を」。「何（なに）」+ 動詞「～たい」。'
+      },
+      {
+        id: 'd3', cat: 'dating',
+        jp: 'いつ会える？', kana: 'いつ あえる？',
+        romaji: 'Itsu aeru?', zh: '幾時可以見面？',
+        polite: 'いつ会えますか？',
+        tip: '記住四個最強疑問詞：いつ（幾時）、どこ（邊度）、何（咩）、何時（幾點）。'
+      },
+      {
+        id: 'd4', cat: 'dating',
+        jp: '何時に会う？', kana: 'なんじに あう？',
+        romaji: 'Nanji ni au?', zh: '幾點見？',
+        polite: '何時に会いますか？',
+        tip: '時間後面通常要加助詞「に」（表示特定時間點）。'
+      },
+      {
+        id: 'd5', cat: 'dating',
+        jp: 'ここに行ってみない？', kana: 'ここに いってみない？',
+        romaji: 'Koko ni itte minai?', zh: '不如去呢度試下？',
+        polite: 'ここに行ってみませんか？',
+        tip: '「～てみる」= 試下做…；轉做否定問句「～てみない？」就係好自然嘅邀請！'
+      },
+      {
+        id: 'd6', cat: 'dating',
+        jp: '僕が払うよ', kana: 'ぼくが はらうよ',
+        romaji: 'Boku ga harau yo', zh: '我請啦！／我畀啦',
+        polite: '僕が払いますよ。',
+        tip: '男仔自稱建議先用「僕（boku）」，聽落斯文親切（或者直接省咗「僕が」講「払うよ！」都得）。'
+      },
+      {
+        id: 'd7', cat: 'dating',
+        jp: 'ちょっと待ってね', kana: 'ちょっと まってね',
+        romaji: 'Chotto matte ne', zh: '等我一陣呀',
+        polite: '少し待ってくださいね。',
+        tip: '超常用！「ちょっと」= 少少/一陣；「待って」係「待つ（等）」嘅て形。'
+      },
+      {
+        id: 'd8', cat: 'dating',
+        jp: 'またすぐ連絡するね', kana: 'また すぐ れんらく するね',
+        romaji: 'Mata sugu renraku suru ne', zh: '我好快再搵你',
+        polite: 'またすぐ連絡しますね。',
+        tip: '「連絡（れんらく）」就係粵語「聯絡」；「また」= 再；「すぐ」= 馬上。'
+      },
+      // 聽唔明求救
+      {
+        id: 'r1', cat: 'rescue',
+        jp: 'もう一回言ってくれる？', kana: 'もう いっかい いってくれる？',
+        romaji: 'Mō ikkai itte kureru?', zh: '可以再講一次嗎？',
+        polite: 'もう一回言ってもらえますか？',
+        tip: '「もう一回（いっかい）」= 再嚟一次。「～てくれる？」係對親密嘅人講「可唔可以幫我…？」。'
+      },
+      {
+        id: 'r2', cat: 'rescue',
+        jp: 'ゆっくり話してくれる？', kana: 'ゆっくり はなしてくれる？',
+        romaji: 'Yukkuri hanashite kureru?', zh: '可以講慢啲嗎？',
+        polite: 'ゆっくり話してもらえますか？',
+        tip: '最重要嘅救命句！「ゆっくり」= 慢慢地。背熟佢就唔會驚聽唔切。'
+      },
+      {
+        id: 'r3', cat: 'rescue',
+        jp: '〇〇ってどういう意味？', kana: '〇〇って どういう いみ？',
+        romaji: '〇〇 tte dōiu imi?', zh: '「〇〇」即係咩意思？',
+        polite: '〇〇はどういう意味ですか？',
+        tip: '「意味（いみ）」粵語音近「意義/意思」！聽到唔明嘅字直接塞入〇〇度問。'
+      },
+      {
+        id: 'r4', cat: 'rescue',
+        jp: '日本語で何て言うの？', kana: 'にほんごで なんて いうの？',
+        romaji: 'Nihongo de nante iu no?', zh: '呢個用日文點講？',
+        polite: '日本語で何と言いますか？',
+        tip: '指住一樣嘢問 Motoko 最正，邊拍拖邊免費上日文堂！'
+      },
+      {
+        id: 'r5', cat: 'rescue',
+        jp: '漢字で書いてくれる？', kana: 'かんじで かいてくれる？',
+        romaji: 'Kanji de kaite kureru?', zh: '可以寫低漢字俾我睇嗎？',
+        polite: '漢字で書いてもらえますか？',
+        tip: '廣東話人終極外掛！好多時一聽唔明，但一睇到漢字即刻秒明！'
+      },
+      {
+        id: 'r6', cat: 'rescue',
+        jp: 'ちょっと分かるよ！', kana: 'ちょっと わかるよ！',
+        romaji: 'Chotto wakaru yo!', zh: '我明少少㗎！',
+        polite: '少し分かります。',
+        tip: '唔好成日話「分からん（唔明）」，講「ちょっと分かるよ！」會令對方好有動力繼續用日文同你傾。'
+      },
+      {
+        id: 'r7', cat: 'rescue',
+        jp: 'まだ勉強中だから、ごめんね', kana: 'まだ べんきょうちゅう だから、ごめんね',
+        romaji: 'Mada benkyō-chū dakara, gomen ne', zh: '我仲學緊，唔好意思呀',
+        polite: 'まだ勉強中なので、すみません。',
+        tip: '「勉強（べんきょう）」= 讀書/學習（唔係粵語個「勉強」呀！小心撈亂）；「～中」= 進行中。'
+      },
+      {
+        id: 'r8', cat: 'rescue',
+        jp: 'これ、合ってる？', kana: 'これ、あってる？',
+        romaji: 'Kore, atteru?', zh: '我咁講啱唔啱？',
+        polite: 'これは合っていますか？',
+        tip: '每次試講完新句子，問返一句「合ってる？」，就係最快嘅回饋學習法。'
+      },
+      // 粵語音讀漢字外掛
+      {
+        id: 'y1', cat: 'cantonese',
+        jp: '時間（じかん）', kana: 'じかん',
+        romaji: 'jikan', zh: '時間',
+        polite: '時間がありますか？ (有冇時間？)',
+        tip: '粵語聯想：時（si4）間（gaan3）→ ji-kan！音讀幾乎一樣。'
+      },
+      {
+        id: 'y2', cat: 'cantonese',
+        jp: '電話（でんわ）', kana: 'でんわ',
+        romaji: 'denwa', zh: '電話',
+        polite: '後で電話するね (一陣打電話俾你)',
+        tip: '粵語聯想：電（din6）話（waa2）→ den-wa！記住日文「話」音讀多數係「wa」。'
+      },
+      {
+        id: 'y3', cat: 'cantonese',
+        jp: '安心（あんしん）', kana: 'あんしん',
+        romaji: 'anshin', zh: '安心 / 放心',
+        polite: '安心してね (放心啦！)',
+        tip: '粵語聯想：安（on1）心（sam1）→ an-shin！聽到佢擔心時講「安心してね」。'
+      },
+      {
+        id: 'y4', cat: 'cantonese',
+        jp: '料理（りょうり）', kana: 'りょうり',
+        romaji: 'ryōri', zh: '料理 / 煮飯',
+        polite: '料理上手だね (你煮嘢好叻呀)',
+        tip: '粵語聯想：料（liu6）理（lei5）→ ryō-ri。呢個詞加「上手（じょうず）」可以勁讚佢！'
+      },
+      {
+        id: 'y5', cat: 'cantonese',
+        jp: '準備（じゅんび）', kana: 'じゅんび',
+        romaji: 'junbi', zh: '準備',
+        polite: '準備できた？ (準備好未？)',
+        tip: '粵語聯想：準（zeon2）備（bei6）→ jun-bi！出街前問佢超實用。'
+      },
+      {
+        id: 'y6', cat: 'cantonese',
+        jp: '散歩（さんぽ）', kana: 'さんぽ',
+        romaji: 'sanpo', zh: '散步',
+        polite: '散歩しようか (不如去散步？)',
+        tip: '粵語聯想：散（saan3）步（bou6）→ san-po。食完飯約佢行下！'
+      },
+      {
+        id: 'y7', cat: 'cantonese',
+        jp: '連絡（れんらく）', kana: 'れんらく',
+        romaji: 'renraku', zh: '聯絡',
+        polite: 'また連絡するね (再聯絡你)',
+        tip: '粵語聯想：聯（lyun4）絡（lok3）→ ren-raku。「絡」入聲變「raku」，規律超好記！'
+      },
+      {
+        id: 'y8', cat: 'cantonese',
+        jp: '約束（やくそく）', kana: 'やくそく',
+        romaji: 'yakusoku', zh: '約定 / 承諾',
+        polite: '約束ね！ (講好咗啦！)',
+        tip: '粵語聯想：約（joek3）束（cuk1）→ yaku-soku！同佢勾手指尾講「約束ね！」。'
+      },
+      // 旅行・餐廳買嘢（對店員用丁寧語！）
+      {
+        id: 'tf1', cat: 'travel_food',
+        jp: 'すみません、注文いいですか？', kana: 'すみません、ちゅうもん いいですか？',
+        romaji: 'Sumimasen, chūmon ii desu ka?', zh: '唔好意思，可唔可以落單？',
+        polite: '對店員直接講呢句就最自然禮貌！',
+        tip: '「注文（ちゅうもん）」= 點餐/落單；「いいですか？」= 可唔可以呀？'
+      },
+      {
+        id: 'tf2', cat: 'travel_food',
+        jp: 'これをください', kana: 'これを ください',
+        romaji: 'Kore o kudasai', zh: '唔該我要呢個',
+        polite: '指住餐牌講「これ」；遠少少指住講「あれ（嗰個）」。',
+        tip: '加「一つ（ひとつ / 1個）」、「二つ（ふたつ / 2個）」更清楚！'
+      },
+      {
+        id: 'tf3', cat: 'travel_food',
+        jp: 'おすすめは何ですか？', kana: 'おすすめは なんですか？',
+        romaji: 'Osusume wa nan desu ka?', zh: '有咩推介呀？',
+        polite: '想問 Motoko 可以講隨性版：おすすめは何？',
+        tip: '「おすすめ」喺日本餐牌、便利店周圍都見到，記住佢＝「店長推介」。'
+      },
+      {
+        id: 'tf4', cat: 'travel_food',
+        jp: 'お会計お願いします', kana: 'おかいけい おねがいします',
+        romaji: 'Okaikei onegaishimasu', zh: '唔該埋單！',
+        polite: '亦可以用兩隻食指交叉做 X 手勢（日本人常用）。',
+        tip: '「会計（かいけい）」粵語音近「會計」＝ 埋單結帳！'
+      },
+      {
+        id: 'tf5', cat: 'travel_food',
+        jp: '持ち帰りでお願いします', kana: 'もちかえりで おねがいします',
+        romaji: 'Mochikaeri de onegaishimasu', zh: '唔該外賣／拎走',
+        polite: '堂食係「店内で（てんないで）」。',
+        tip: '「持ち（拎）」+「帰り（返去）」= 拎返去食。便利店/Café 店員實問！'
+      },
+      {
+        id: 'tf6', cat: 'travel_food',
+        jp: '袋はいりません', kana: 'ふくろは いりません',
+        romaji: 'Fukuro wa irimasen', zh: '唔使膠袋，多謝',
+        polite: '如果需要膠袋，講「お願いします（onegaishimasu）」。',
+        tip: '去便利店買嘢店員實問「袋いりますか？」，背熟「いりません（唔使）」！'
+      },
+      {
+        id: 'tf7', cat: 'travel_food',
+        jp: 'カードは使えますか？', kana: 'かーどは つかえますか？',
+        romaji: 'Kādo wa tsukaemasu ka?', zh: '可唔可以碌卡呀？',
+        polite: '問 IC 卡可以換做「スイカは使えますか？」。',
+        tip: '「使える（つかえる）」= 可以用。日本小店有時只收現金（現金のみ），記得先問！'
+      },
+      {
+        id: 'tf8', cat: 'travel_food',
+        jp: 'いくらですか？', kana: 'いくらですか？',
+        romaji: 'Ikura desu ka?', zh: '請問幾多錢？',
+        polite: '指住件貨加「これ、いくらですか？」就萬能。',
+        tip: '最基礎必背生存句，聽唔明數字可以睇收銀機螢幕或者叫店員撳計數機。'
+      },
+      {
+        id: 'tf9', cat: 'travel_food',
+        jp: 'ごちそうさまでした！', kana: 'ごちそうさまでした！',
+        romaji: 'Gochisōsama deshita!', zh: '多謝款待！（食完行出去講）',
+        polite: '食飯前講「いただきます！」（我開動啦）。',
+        tip: '食完飯向廚師/店員或者 Motoko 講呢句，超加分又地道！'
+      },
+      // 旅行・交通同冬天（1月日本超實用！）
+      {
+        id: 'tg1', cat: 'travel_go',
+        jp: '〇〇駅はどこですか？', kana: '〇〇えきは どこですか？',
+        romaji: '〇〇 eki wa doko desu ka?', zh: '請問〇〇站喺邊度？',
+        polite: '問任何地點都用「（地方）はどこですか？」。',
+        tip: '「駅（えき）」= 車站；「出口（でぐち）」= 出口。'
+      },
+      {
+        id: 'tg2', cat: 'travel_go',
+        jp: 'トイレはどこですか？', kana: 'といれは どこですか？',
+        romaji: 'Toire wa doko desu ka?', zh: '請問廁所喺邊度？',
+        polite: '更斯文講法：「お手洗いはどこですか？」。',
+        tip: '去旅行最急用嘅一句，一定背到反射動作咁熟！'
+      },
+      {
+        id: 'tg3', cat: 'travel_go',
+        jp: '写真を撮ってもらえますか？', kana: 'しゃしんを とってもらえますか？',
+        romaji: 'Shashin o totte moraemasu ka?', zh: '唔好意思，可唔可以幫我哋影張相？',
+        polite: '開頭加「すみません」更禮貌！',
+        tip: '「写真（しゃしん）」= 相片；「撮る（とる）」= 影。去旅行同 Motoko 合照必備！'
+      },
+      {
+        id: 'tg4', cat: 'travel_go',
+        jp: '予約しています', kana: 'よやく しています',
+        romaji: 'Yoyaku shite imasu', zh: '我有預約',
+        polite: '之後講返名：「〇〇です」（我係〇〇）。',
+        tip: '粵語聯想：「予約（よやく）」≈ 預約（jyu6 joek3）！酒店/餐廳 check-in 即刻用得。'
+      },
+      {
+        id: 'tg5', cat: 'travel_go',
+        jp: '今日寒いね！あったかいもの飲もう', kana: 'きょう さむいね！あったかいもの のもう',
+        romaji: 'Kyō samui ne! Attakai mono nomō', zh: '今日好凍呀！去飲杯熱嘢啦',
+        polite: '對 Motoko 用嘅口語！禮貌體：今日は寒いですね。',
+        tip: '1 月日本真係凍！「寒い（さむい）」= 凍；「飲もう（のもう）」= 不如去飲！'
+      },
+      {
+        id: 'tg6', cat: 'travel_go',
+        jp: '温泉に行きたいな', kana: 'おんせんに いきたいな',
+        romaji: 'Onsen ni ikitai na', zh: '好想去浸溫泉呀',
+        polite: '禮貌體：温泉に行きたいです。',
+        tip: '粵語音讀聯想：「温泉（おんせん）」≈ 溫泉（wan1 cyun4）！一月去日本點少得！'
+      },
+      {
+        id: 'tg7', cat: 'travel_go',
+        jp: 'ここで大丈夫です', kana: 'ここで だいじょうぶです',
+        romaji: 'Koko de daijōbu desu', zh: '呢度就 OK 啦',
+        polite: '搭的士落車、餐廳指位、或者店員問你咁樣得唔得時萬能。',
+        tip: '「ここ」= 呢度；「大丈夫」= 冇問題／夠晒啦。'
+      },
+      {
+        id: 'tg8', cat: 'travel_go',
+        jp: '免税できますか？', kana: 'めんぜい できますか？',
+        romaji: 'Menzei dekimasu ka?', zh: '請問可唔可以退稅？',
+        polite: '記住帶護照！「パスポート（Passport）」。',
+        tip: '粵語音讀聯想：「免税（めんぜい）」≈ 免稅（min5 seoi3）！買手信必問。'
+      },
+      // 仙台・見 Motoko 朋友
+      {
+        id: 'sf1', cat: 'sendai_friends',
+        jp: 'はじめまして！〇〇です', kana: 'はじめまして！〇〇です',
+        romaji: 'Hajimemashite! 〇〇 desu', zh: '初次見面！我係〇〇',
+        polite: '初次見面必講禮貌體！加個微笑就滿分。',
+        tip: '喺〇〇度填你自己嘅名（用英文名或者日文片假名讀音都得）。'
+      },
+      {
+        id: 'sf2', cat: 'sendai_friends',
+        jp: 'Motokoの彼氏です。よろしくお願いします！', kana: 'Motokoの かれしです。よろしく おねがいします！',
+        romaji: 'Motoko no kareshi desu. Yoroshiku onegaishimasu!', zh: '我係 Motoko 嘅男朋友，請多多指教！',
+        polite: '「彼氏（かれし）」= 男朋友。講完呢句全場即刻歡呼！',
+        tip: '「よろしくお願いします」係萬能打招呼，代表「請多關照」。'
+      },
+      {
+        id: 'sf3', cat: 'sendai_friends',
+        jp: '日本語はまだ勉強中ですが、仲良くしてください！', kana: 'にほんごは まだ べんきょうちゅう ですが、なかよく してください！',
+        romaji: 'Nihongo wa mada benkyō-chū desu ga, nakayoku shite kudasai!', zh: '我日文仲學緊，請大家同我做好朋友！',
+        polite: '「仲良く（なかよく）」= 友好相處。超謙虛又親切！',
+        tip: '預先講明學緊日文，對方會自動講慢啲，壓力即刻減半。'
+      },
+      {
+        id: 'sf4', cat: 'sendai_friends',
+        jp: 'よかったらどうぞ！', kana: 'よかったら どうぞ！',
+        romaji: 'Yokattara dōzo!', zh: '唔介意嘅話請食／拎去！',
+        polite: '送手信（お土産）俾 Motoko 朋友或屋企人時講！',
+        tip: '記住日本送手信唔會講「好貴好正」，講呢句「よかったらどうぞ」最得體。'
+      },
+      {
+        id: 'sf5', cat: 'sendai_friends',
+        jp: '仙台、すごくいい街ですね！', kana: 'せんだい、すごく いい まちですね！',
+        romaji: 'Sendai, sugoku ii machi desu ne!', zh: '仙台真係一個好正嘅城市呀！',
+        polite: '讚對方鄉下係破冰神技！對方一定會好自豪咁介紹美食俾你。',
+        tip: '「街（まち）」= 城市／街道。尾音「ね」尋求共鳴。'
+      },
+      {
+        id: 'sf6', cat: 'sendai_friends',
+        jp: 'そうなんですね！すごいですね！', kana: 'そうなんですね！すごいですね！',
+        romaji: 'Sō nan desu ne! Sugoi desu ne!', zh: '原來係咁！好勁呀！',
+        polite: '對朋友熟咗之後可以簡化講：「そうなんだ！すごいね！」。',
+        tip: '聽人講故事時嘅萬能反應（相槌），即刻顯得你有留心聽。'
+      },
+      {
+        id: 'sf7', cat: 'sendai_friends',
+        jp: '今日は会えて嬉しかったです！', kana: 'きょうは あえて うれしかったです！',
+        romaji: 'Kyō wa aete ureshikatta desu!', zh: '今日見到大家我好開心！',
+        polite: '聚會完走嗰陣講，留低超好嘅最後印象！',
+        tip: '「嬉しかった」係「嬉しい（開心）」嘅過去式。'
+      },
+      {
+        id: 'sf8', cat: 'sendai_friends',
+        jp: 'んだ！／んだんだ', kana: 'んだ！／んだんだ',
+        romaji: 'Nda! / Nda nda', zh: '係呀！／冇錯冇錯（仙台弁）',
+        polite: '仙台・東北方言彩蛋！等於標準日文「そうだね！」。',
+        tip: '你唔使一定要講，但如果聽到佢哋講「んだんだ」，笑住點頭就知道係「係呀」！'
+      },
+      {
+        id: 'sf9', cat: 'sendai_friends',
+        jp: 'おばんです', kana: 'おばんです',
+        romaji: 'Oban desu', zh: '晚上好（仙台弁）',
+        polite: '等於標準日文「こんばんは」。',
+        tip: '夜晚去仙台居酒屋或見佢長輩朋友講呢句，包佢哋嚇一跳然後大笑！'
+      },
+      {
+        id: 'sf10', cat: 'sendai_friends',
+        jp: '牛タンとずんだが食べたい！', kana: 'ぎゅうたんと ずんだが たべたい！',
+        romaji: 'Gyūtan to zunda ga tabetai!', zh: '我想食牛舌同毛豆泥甜品！',
+        polite: '禮貌體：牛タンとずんだを食べたいです。',
+        tip: '仙台兩大名物！「牛タン」= 牛舌；「ずんだ」= 仙台特產毛豆泥（超正奶昔）。'
+      },
+      {
+        id: 'sf11', cat: 'sendai_friends',
+        jp: 'いずい', kana: 'いずい',
+        romaji: 'izui', zh: '唔太舒服／唔貼身（仙台弁）',
+        polite: '標準日文冇完全一樣嘅字，係東北獨有神詞！',
+        tip: '件衫吉肉、鞋唔啱著、隻眼入沙，都可以講「ちょっと いずい〜」！'
+      }
+    ];
+
+    // ==============================
+    // DATA: Kana (46 Hiragana + 46 Katakana + Confused Pairs)
+    // ==============================
+    const HIRAGANA = [
+      ['あ','a'],['い','i'],['う','u'],['え','e'],['お','o'],
+      ['か','ka'],['き','ki'],['く','ku'],['け','ke'],['こ','ko'],
+      ['さ','sa'],['し','shi'],['す','su'],['せ','se'],['そ','so'],
+      ['た','ta'],['ち','chi'],['つ','tsu'],['て','te'],['と','to'],
+      ['な','na'],['に','ni'],['ぬ','nu'],['ね','ne'],['の','no'],
+      ['は','ha'],['ひ','hi'],['ふ','fu'],['へ','he'],['ほ','ho'],
+      ['ま','ma'],['み','mi'],['む','mu'],['め','me'],['も','mo'],
+      ['や','ya'],['',''],['ゆ','yu'],['',''],['よ','yo'],
+      ['ら','ra'],['り','ri'],['る','ru'],['れ','re'],['ろ','ro'],
+      ['わ','wa'],['',''],['',''],['',''],['を','o/wo'],
+      ['ん','n'],['',''],['',''],['',''],['','']
+    ];
+
+    const KATAKANA = [
+      ['ア','a'],['イ','i'],['ウ','u'],['エ','e'],['オ','o'],
+      ['カ','ka'],['キ','ki'],['ク','ku'],['ケ','ke'],['コ','ko'],
+      ['サ','sa'],['シ','shi'],['ス','su'],['セ','se'],['ソ','so'],
+      ['タ','ta'],['チ','chi'],['ツ','tsu'],['テ','te'],['ト','to'],
+      ['ナ','na'],['ニ','ni'],['ヌ','nu'],['ネ','ne'],['ノ','no'],
+      ['ハ','ha'],['ヒ','hi'],['フ','fu'],['ヘ','he'],['ホ','ho'],
+      ['マ','ma'],['ミ','mi'],['ム','mu'],['メ','me'],['モ','mo'],
+      ['ヤ','ya'],['',''],['ユ','yu'],['',''],['ヨ','yo'],
+      ['ラ','ra'],['リ','ri'],['ル','ru'],['レ','re'],['ロ','ro'],
+      ['ワ','wa'],['',''],['',''],['',''],['ヲ','o/wo'],
+      ['ン','n'],['',''],['',''],['',''],['','']
+    ];
+
+    const KANA_TIPS = {
+      'ぬ': '「奴」變嚟，尾尾有個打圈結（nu ≈ 奴）。成日同 め 撈亂：有圈係 ぬ！',
+      'め': '「女」變嚟，冇打圈！記住：眼睛（め / me）似隻眼，乾乾淨淨冇尾圈。',
+      'わ': '尾端向內圓彎返嚟，似「哇(wa)」張開嘅圓弧。唔會翹出外面。',
+      'れ': '尾端向外飛起，似「飛出嚟(re)」或者跳起嘅尾巴。',
+      'ね': '尾端有個打結圈（同 ぬ 一樣），記住貓（ねこ / neko）條尾捲住！',
+      'は': '上面只有一條橫線（ha 哈！）。',
+      'ほ': '上面有兩條橫線（加咗個帽頂），所以係 ho！',
+      'る': '下面捲起一個圈（ru ≈ 留返個圈）。',
+      'ろ': '下面唔捲圈，似數字 3（ro）。',
+      'さ': '開口向右邊（sa）。',
+      'ち': '似數字 5，開口向右（chi）。',
+      'い': '兩筆差唔多短，企直啲（i）。',
+      'り': '右邊嗰筆明顯拉長落去（ri）。',
+      'シ': '兩點排喺左邊似垂直，下面條線由下向上掃 → 對比「し」由左到右平掃（shi）。',
+      'ツ': '兩點排喺上面似橫排，下面條線由上向下掃 → 對比「つ」由上向下彎（tsu）。',
+      'ソ': '一點企直，斜線由上向下拉（so，記住個角度似垂直）。',
+      'ン': '一點打橫，斜線由下向上挑（n，記住由下掃上去）。',
+      'ク': '似少咗一撇嘅「久」（ku）。',
+      'ケ': '左邊多個「竹」字邊（ke）。',
+      'タ': '似漢字「夕」（ta），中間多咗一短撇。',
+      'ワ': '上面開口好似「框」，冇頂點凸出（wa）。',
+      'ウ': '頭頂有條直線凸出（u）。',
+      'フ': '得一個尖角（fu），唔封左邊。',
+      'コ': '似個開口向左嘅框（ko）。',
+      'ユ': '下面條橫線凸出右邊（yu）。',
+      'マ': '似個倒三角形冇封底（ma）。',
+      'ム': '下面有個三角形底（mu）。'
+    };
+
+    const CONFUSED_LIST = [
+      ['ぬ','nu'], ['め','me'], ['わ','wa'], ['れ','re'], ['ね','ne'],
+      ['は','ha'], ['ほ','ho'], ['る','ru'], ['ろ','ro'], ['さ','sa'], ['ち','chi'],
+      ['シ','shi'], ['ツ','tsu'], ['ソ','so'], ['ン','n'],
+      ['ク','ku'], ['ケ','ke'], ['タ','ta'], ['ワ','wa'], ['ウ','u'],
+      ['コ','ko'], ['ユ','yu'], ['マ','ma'], ['ム','mu']
+    ];
+
+    // ==============================
+    // DATA: Dialogue Scenarios with Motoko
+    // ==============================
+    const DIALOGUES = [
+      {
+        id: 'morning',
+        title: '🌅 早晨醒咗',
+        desc: '練習最簡單嘅朝早問候同關心',
+        steps: [
+          {
+            motoko: 'おはよう〜！',
+            motokoZh: '早晨呀〜！',
+            choices: [
+              { text: 'おはよう！よく寝た？', zh: '早晨！瞓得好唔好？', ok: true, exp: '完美！超自然情侶口語，即刻有對話感。' },
+              { text: 'おはようございます。お元気ですか？', zh: '早晨。請問你好嗎？', ok: false, exp: '文法啱，但對女友講太客氣似新聞主播/返工！試下用タメ口。' },
+              { text: 'おやすみ！', zh: '早抖！', ok: false, exp: '搞錯啦〜「おやすみ」係臨瞓前講㗎！' }
+            ]
+          },
+          {
+            motoko: 'うーん、ちょっと眠いかな。朝ごはん食べた？',
+            motokoZh: '嗯…有少少眼瞓。你食咗早餐未？',
+            choices: [
+              { text: 'まだだよ。一緒に何か食べようか？', zh: '未呀。不如一齊食啲嘢？', ok: true, exp: '超sweet！「まだだよ」= 未呀；「～ようか？」= 不如一齊…' },
+              { text: '食べました。大丈夫です。', zh: '我食咗，冇問題。', ok: false, exp: '雖然明，但語氣有啲似同事覆 email，可以用「食べたよ！」溫柔啲。' },
+              { text: '何時に会う？', zh: '幾點見？', ok: false, exp: '答唔到佢條問題（佢問你食咗早餐未）。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'tired',
+        title: '😮‍💨 佢返工好攰',
+        desc: '學識講暖心句子安慰 Motoko',
+        steps: [
+          {
+            motoko: '今日は仕事めっちゃ疲れた〜！',
+            motokoZh: '今日返工超攰呀〜！',
+            choices: [
+              { text: '今日もお疲れ様！無理しないでね', zh: '今日都辛苦晒！唔好太勉強自己呀', ok: true, exp: '滿分！日本人聽到呢兩句真係會即刻覺得好窩心。' },
+              { text: '元気ですか？', zh: '你好嗎？', ok: false, exp: '佢啱啱話完佢超攰，再問「你好嗎」有啲尷尬。' },
+              { text: '早く寝ます。', zh: '我早啲瞓先。', ok: false, exp: '「我」早啲瞓有啲冷漠，應該安慰返佢先〜' }
+            ]
+          },
+          {
+            motoko: 'ありがとう、優しいね。お腹すいた〜',
+            motokoZh: '多謝，你好好人呀。肚餓啦〜',
+            choices: [
+              { text: '何食べたい？僕が払うよ', zh: '你想食咩？我請啦！', ok: true, exp: '帥爆！接得超順暢。' },
+              { text: 'ゆっくり話してくれる？', zh: '可以講慢啲嗎？', ok: false, exp: '呢句係求救句，雖然平時好用，但而家佢肚餓想你帶佢去食嘢呀！' },
+              { text: 'さようなら。', zh: '再見。', ok: false, exp: '「さようなら」通常係好耐唔見/分手先講，千祈唔好用錯！' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'toofast',
+        title: '😵 佢講太快聽唔明',
+        desc: '實戰最需要嘅救命應對',
+        steps: [
+          {
+            motoko: '週末さ、駅前の新しいカフェに一緒に行ってみない？',
+            motokoZh: 'Weekend 呀，不如一齊去車站前間新開嘅 café 試下？',
+            choices: [
+              { text: 'ごめん、ちょっとゆっくり話してくれる？', zh: '唔好意思，可唔可以講慢啲？', ok: true, exp: '好啱！坦白叫佢講慢啲，佢仲會覺得你努力學緊好可愛。' },
+              { text: '美味しい！', zh: '好好味！', ok: false, exp: '唔好靠撞呀〜對方未食已經話好味會令佢 r 晒頭。' },
+              { text: 'おやすみ。', zh: '早抖。', ok: false, exp: '唔好逃避去瞓覺呀！用求救句繼續傾！' }
+            ]
+          },
+          {
+            motoko: 'あ、ごめんごめん！「カフェ」っていうのはコーヒー屋さんのことだよ。',
+            motokoZh: '呀，唔好意思！「café」即係咖啡店嘅意思呀。',
+            choices: [
+              { text: 'なるほど！ちょっと分かるよ！ここに行ってみない？', zh: '原來如此！我明少少㗎！不如去呢度試下？', ok: true, exp: '超有成就感！仲可以順便加一句「漢字で書いてくれる？」（如果係名詞）。' },
+              { text: 'また連絡します。', zh: '再聯絡。', ok: false, exp: '太公式化啦，似客套收線。' },
+              { text: 'まだ勉強中です。', zh: '我仲學緊。', ok: false, exp: '雖然冇錯，但加返句回應「分かるよ！」或接話會更加順。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'weekend',
+        title: '📅 約週末見面',
+        desc: '用基本疑問詞同佢夾好時間地點',
+        steps: [
+          {
+            motoko: '今週は忙しかったね。',
+            motokoZh: '呢個禮拜真係忙呀。',
+            choices: [
+              { text: 'お疲れ様！今週末、予定ある？', zh: '辛苦晒！呢個 weekend 有冇安排？', ok: true, exp: '超自然由關心過渡去約會！' },
+              { text: '今日は何月何日ですか？', zh: '今日幾月幾號？', ok: false, exp: '離題啦，呢句似課堂問題。' },
+              { text: 'いくらですか？', zh: '幾多錢？', ok: false, exp: '呢句係買嘢問價錢先用。' }
+            ]
+          },
+          {
+            motoko: '日曜日は空いてるよ！',
+            motokoZh: '星期日得閒呀！',
+            choices: [
+              { text: '嬉しい！何時に会う？', zh: '好開心！幾點見？', ok: true, exp: '簡潔有力又開心，完美收尾！' },
+              { text: '大丈夫じゃありません。', zh: '唔好／唔得。', ok: false, exp: '佢啱啱話得閒，答呢句會有啲嚇親人。' },
+              { text: 'ちょっと待って。', zh: '等陣。', ok: false, exp: '如果真係要 check calendar，溫柔少少應該講「ちょっと待ってね、確認するよ！」。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'restaurant',
+        title: '🍜 餐廳落單同埋單',
+        desc: '對日本店員必用丁寧語，1月旅行實戰！',
+        steps: [
+          {
+            motoko: '（店員行過嚟）いらっしゃいませ！ご注文はお決まりですか？',
+            motokoZh: '歡迎光臨！請問決定好點咩餐未？',
+            choices: [
+              { text: 'すみません、これを一つください！', zh: '唔好意思，唔該我要呢個一個！', ok: true, exp: '滿分！指住餐牌講「これをください」喺全日本都通。' },
+              { text: 'ちょっと待ってね！', zh: '等我一陣呀！（口語）', ok: false, exp: '呢句對 Motoko 講OK，但對店員應該禮貌啲講「もう少し待ってください」。' },
+              { text: 'いくらですか？', zh: '幾多錢？', ok: false, exp: '餐牌通常有寫價錢，落單先講「これをください」。' }
+            ]
+          },
+          {
+            motoko: '（食飽晒）店員：ありがとうございました〜',
+            motokoZh: '多謝光臨〜',
+            choices: [
+              { text: 'お会計お願いします！ごちそうさまでした！', zh: '唔該埋單！多謝款待！', ok: true, exp: '超地道又有禮貌！店員同 Motoko 都會覺得你好 respect 日本文化。' },
+              { text: 'また連絡するね！', zh: '再聯絡你！', ok: false, exp: '同店員講「再聯絡」有啲搞笑呀〜' },
+              { text: '袋はいりません。', zh: '唔使膠袋。', ok: false, exp: '呢句係便利店買完嘢講，餐廳堂食唔使講膠袋啦！' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'winter_trip',
+        title: '🧣 一月好凍・飲熱嘢',
+        desc: '1 月冬天同 Motoko 喺日本行街最常用',
+        steps: [
+          {
+            motoko: 'うわぁ、今日の風めちゃくちゃ冷たいね！',
+            motokoZh: '哇，今日啲風真係超凍呀！',
+            choices: [
+              { text: '今日寒いね！あったかいもの飲もう', zh: '今日好凍呀！去飲杯熱嘢啦', ok: true, exp: '暖男滿分！順便拖實佢手去搵 café 或自動販賣機買熱飲！' },
+              { text: 'カードは使えますか？', zh: '可唔可以碌卡？', ok: false, exp: '呢句係俾錢問店員先用，唔係覆佢話好凍。' },
+              { text: '予約しています。', zh: '我有預約。', ok: false, exp: '答非所問啦〜呢句留返 check-in 先講！' }
+            ]
+          },
+          {
+            motoko: 'いいね！あ、ここに美味しい温泉があるらしいよ！',
+            motokoZh: '好呀！啊，聽講呢度有間好正嘅溫泉呀！',
+            choices: [
+              { text: '本当？温泉に行きたいな！', zh: '真㗎？好想去浸溫泉呀！', ok: true, exp: '完美接話！順便仲可以用「写真を撮ってもらえますか？」搵人幫你哋影合照。' },
+              { text: 'トイレはどこですか？', zh: '請問廁所喺邊？', ok: false, exp: '雖然可能真係想去，但接佢話題會更 sweet！' },
+              { text: '免税できますか？', zh: '可唔可以退稅？', ok: false, exp: '去藥妝店買手信先問退稅啦！' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'sendai_friends',
+        title: '🤝 仙台見 Motoko 朋友',
+        desc: '初次見面禮貌破冰 + 仙台名物傾計！',
+        steps: [
+          {
+            motoko: 'はじめまして！Motokoの友達です。ようこそ仙台へ！',
+            motokoZh: '初次見面！我係 Motoko 嘅朋友。歡迎嚟到仙台！',
+            choices: [
+              { text: 'はじめまして！Motokoの彼氏です。よろしくお願いします！', zh: '初次見面！我係 Motoko 嘅男朋友，請多多指教！', ok: true, exp: '滿分開場！禮貌得嚟又大方，仲可以補一句「よかったらどうぞ！」送手信。' },
+              { text: 'おはよう！よく寝た？', zh: '早晨！瞓得好唔好？', ok: false, exp: '呢句留返朝早對 Motoko 講啦〜對新朋友要講「はじめまして」！' },
+              { text: 'お会計お願いします。', zh: '唔該埋單。', ok: false, exp: '未坐低食嘢就埋單太急啦！' }
+            ]
+          },
+          {
+            motoko: '日本語すごいですね！仙台はどうですか？何か食べたいものありますか？',
+            motokoZh: '你日文好勁呀！覺得仙台點呀？有冇咩想食？',
+            choices: [
+              { text: '仙台、すごくいい街ですね！牛タンとずんだが食べたいです！', zh: '仙台真係一個好正嘅城市呀！我想食牛舌同毛豆泥甜品！', ok: true, exp: '超得體又地道！讚完仙台再點名佢哋兩大名物，佢哋一定開心到即刻帶你去食！' },
+              { text: '袋はいりません。', zh: '唔使膠袋。', ok: false, exp: '答唔到問題啦〜記住「牛タン（牛舌）」同「ずんだ（毛豆泥）」！' },
+              { text: 'さようなら。', zh: '再見。', ok: false, exp: '千祈唔好用錯！聚會完走嗰陣講「今日は会えて嬉しかったです！」就最啱。' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const ROADMAP_WEEKS = [
+      {
+        id: 'w1', title: '第 1 週（出發前衝刺）：五十音 + 救命旅行句',
+        items: [
+          { id: 'w1_1', text: '清晒易撈亂平/片假名（ぬ/め、わ/れ/ね、シ/ツ、ソ/ン）' },
+          { id: 'w1_2', text: '背熟「🍜 旅行・餐廳買嘢」9 句（落單、外賣、唔使膠袋、埋單）' },
+          { id: 'w1_3', text: '背熟「聽唔明求救」3 大法寶：講慢啲、再講一次、寫漢字' }
+        ]
+      },
+      {
+        id: 'w2', title: '第 2 週（一月旅行實戰）：問路 + 冬天暖心句',
+        items: [
+          { id: 'w2_1', text: '熟背「🧣 旅行・交通冬天」8 句（廁所、車站、預約、退稅、好凍飲熱嘢）' },
+          { id: 'w2_2', text: '每日同 Motoko 用 1 句關心或讚美（お疲れ様、可愛いね、美味しい！）' },
+          { id: 'w2_3', text: '記住兩套禮貌度：對 Motoko 用タメ口，對店員用です/ます/お願いします' }
+        ]
+      },
+      {
+        id: 'w3', title: '第 3 週：廣東話音讀外掛 + 基本動詞',
+        items: [
+          { id: 'w3_1', text: '掌握 8 個高頻粵語音讀詞，並搵 AI 加多 20 個生活詞' },
+          { id: 'w3_2', text: '分清最常用過去式（食べた、寝た、行った、見た）' },
+          { id: 'w3_3', text: '試下連續 3 晚用 2 句日文匯報今日做過咩' }
+        ]
+      },
+      {
+        id: 'w4', title: '第 4 週：短對話連貫 + 升級下一階段',
+        items: [
+          { id: 'w4_1', text: '模擬傾計 6 個情景全對，唔睇 Romaji 都讀到' },
+          { id: 'w4_2', text: '同 AI 做一次 5 分鐘旅行／日常模擬傾計小總結' },
+          { id: 'w4_3', text: '決定下個月重點（て形請求 / 形容詞 / 丁寧語見家長）' }
+        ]
+      }
+    ];
+
+    const QUICK_PROMPTS = [
+      '幫我將呢句譯成對 Motoko 講嘅自然日文口語：',
+      'Motoko 啱啱同我講咗呢句，幫我逐個字拆解：',
+      '幫我加多 10 句「搭新幹線／見 Motoko 屋企人」常用句入學習網頁',
+      '同我用日文做 5 回合輕鬆模擬傾計練習！'
+    ];
+
+    const DAILY_MISSIONS = [
+      { id: 'm_cards', label: '温習 10 張「常用句字卡」（SRS 誠實評分）' },
+      { id: 'm_kana', label: '完成 5 題易混淆五十音快測' },
+      { id: 'm_shadow', label: '聽並跟讀（Shadowing）今日 3 句重點句' },
+      { id: 'm_motoko', label: '實戰任務：今日主動用 1 句日文同 Motoko 傾計／send msg' }
+    ];
+
+    // ==============================
+    // STATE & LOCAL STORAGE
+    // ==============================
+    const STORAGE_KEY = 'motoko_jp_hub_v1';
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        srs: {},          // id -> { level: 0|1|2, nextDue: 'YYYY-MM-DD' }
+        daily: {},        // dateStr -> { m_cards: bool, ... }
+        streak: { count: 0, lastDate: '' },
+        roadmap: {},      // itemId -> bool
+        memo: '',
+        dailyPhraseIdx: Math.floor(Math.random() * PHRASES.length),
+        dailyPhraseDate: todayStr(),
+        kanaStats: { right: 0, total: 0, streak: 0 }
+      };
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function addDays(dateString, days) {
+      const d = new Date(dateString + 'T12:00:00');
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function getTodayChecklist() {
+      const t = todayStr();
+      if (!state.daily[t]) state.daily[t] = {};
+      return state.daily[t];
+    }
+
+    function updateStreakIfNeeded() {
+      const t = todayStr();
+      const ch = getTodayChecklist();
+      const anyDone = DAILY_MISSIONS.some(m => ch[m.id]);
+      if (anyDone) {
+        if (state.streak.lastDate === t) return;
+        const y = addDays(t, -1);
+        if (state.streak.lastDate === y) {
+          state.streak.count += 1;
+        } else {
+          state.streak.count = 1;
+        }
+        state.streak.lastDate = t;
+        saveState();
+      }
+    }
+
+    // ==============================
+    // SPEECH SYNTHESIS
+    // ==============================
+    let jaVoice = null;
+    function detectJapaneseVoice() {
+      if (!('speechSynthesis' in window)) {
+        document.getElementById('voice-warning').classList.remove('hidden');
+        return;
+      }
+      const voices = window.speechSynthesis.getVoices();
+      jaVoice = voices.find(v => v.lang === 'ja-JP') || voices.find(v => v.lang && v.lang.startsWith('ja')) || null;
+      if (voices.length > 0 && !jaVoice) {
+        document.getElementById('voice-warning').classList.remove('hidden');
+      } else {
+        document.getElementById('voice-warning').classList.add('hidden');
+      }
+    }
+    if ('speechSynthesis' in window) {
+      detectJapaneseVoice();
+      window.speechSynthesis.onvoiceschanged = detectJapaneseVoice;
+    } else {
+      document.getElementById('voice-warning').classList.remove('hidden');
+    }
+
+    function speakJP(text, rate = 0.95) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        // Clean brackets for cleaner TTS reading
+        const clean = text.replace(/（.*?）/g, '').replace(/〇〇/g, 'これ').replace(/\s+/g, '');
+        const u = new SpeechSynthesisUtterance(clean);
+        u.lang = 'ja-JP';
+        if (jaVoice) u.voice = jaVoice;
+        u.rate = rate;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    // ==============================
+    // HEADER & STATS
+    // ==============================
+    function renderHeaderStats() {
+      const d = new Date();
+      document.getElementById('header-date').textContent = `${d.getMonth() + 1}月${d.getDate()}日`;
+      document.getElementById('stat-streak').textContent = state.streak.count || 0;
+
+      const mastered = PHRASES.filter(p => (state.srs[p.id]?.level || 0) >= 2).length;
+      document.getElementById('stat-mastered').textContent = `${mastered}/${PHRASES.length}`;
+
+      const ch = getTodayChecklist();
+      const done = DAILY_MISSIONS.filter(m => ch[m.id]).length;
+      const pct = Math.round((done / DAILY_MISSIONS.length) * 100);
+      document.getElementById('stat-today').textContent = `${pct}%`;
+    }
+
+    // ==============================
+    // TABS
+    // ==============================
+    let activeTab = 'today';
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isAct = btn.dataset.tab === tab;
+        btn.className = isAct
+          ? 'tab-btn px-3.5 py-2 rounded-lg text-sm font-medium transition btn-press cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'tab-btn px-3.5 py-2 rounded-lg text-sm font-medium transition btn-press cursor-pointer text-[var(--muted-foreground)] hover:bg-[var(--card)]';
+      });
+    }
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // ==============================
+    // TAB 1: TODAY
+    // ==============================
+    function renderDailyPhrase() {
+      const t = todayStr();
+      if (state.dailyPhraseDate !== t) {
+        state.dailyPhraseDate = t;
+        state.dailyPhraseIdx = (state.dailyPhraseIdx + 1) % PHRASES.length;
+        saveState();
+      }
+      const p = PHRASES[state.dailyPhraseIdx % PHRASES.length];
+      const catLabel = CATEGORIES.find(c => c.id === p.cat)?.label || '';
+      document.getElementById('daily-cat').textContent = catLabel;
+      document.getElementById('daily-jp').textContent = p.jp;
+      document.getElementById('daily-kana').textContent = p.kana;
+      document.getElementById('daily-romaji').textContent = p.romaji;
+      document.getElementById('daily-zh').textContent = p.zh;
+      document.getElementById('daily-tip').textContent = `💡 ${p.tip}`;
+
+      const ch = getTodayChecklist();
+      const btnDone = document.getElementById('btn-daily-done');
+      if (ch.m_motoko) {
+        btnDone.textContent = '✓ 今日已同 Motoko 實戰咗！';
+        btnDone.className = 'ml-auto px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[var(--success)] text-[var(--primary-foreground)] cursor-pointer';
+      } else {
+        btnDone.textContent = '我已同 Motoko 講咗！';
+        btnDone.className = 'ml-auto px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--content)] hover:opacity-80 transition btn-press cursor-pointer';
+      }
+    }
+
+    document.getElementById('btn-daily-shuffle').addEventListener('click', () => {
+      state.dailyPhraseIdx = (state.dailyPhraseIdx + 1 + Math.floor(Math.random() * 5)) % PHRASES.length;
+      saveState();
+      renderDailyPhrase();
+    });
+    document.getElementById('btn-daily-speak').addEventListener('click', () => {
+      speakJP(PHRASES[state.dailyPhraseIdx % PHRASES.length].jp, 0.95);
+    });
+    document.getElementById('btn-daily-slow').addEventListener('click', () => {
+      speakJP(PHRASES[state.dailyPhraseIdx % PHRASES.length].jp, 0.65);
+    });
+    document.getElementById('btn-daily-done').addEventListener('click', () => {
+      const ch = getTodayChecklist();
+      ch.m_motoko = !ch.m_motoko;
+      updateStreakIfNeeded();
+      saveState();
+      renderDailyPhrase();
+      renderChecklist();
+      renderHeaderStats();
+    });
+
+    function renderChecklist() {
+      const ch = getTodayChecklist();
+      const wrap = document.getElementById('checklist-items');
+      wrap.innerHTML = '';
+      let done = 0;
+      DAILY_MISSIONS.forEach(m => {
+        const checked = !!ch[m.id];
+        if (checked) done++;
+        const row = document.createElement('label');
+        row.className = `flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition ${
+          checked ? 'bg-[var(--content)] border-[var(--success)]' : 'bg-[var(--content)] border-[var(--card-border)] hover:border-[var(--primary)]'
+        }`;
+        row.innerHTML = `
+          <input type="checkbox" class="mt-0.5 accent-[var(--success)] w-4 h-4 shrink-0" ${checked ? 'checked' : ''} />
+          <span class="text-xs sm:text-sm ${checked ? 'line-through text-[var(--muted-foreground)]' : ''}">${m.label}</span>
+        `;
+        row.querySelector('input').addEventListener('change', (e) => {
+          ch[m.id] = e.target.checked;
+          updateStreakIfNeeded();
+          saveState();
+          renderChecklist();
+          renderDailyPhrase();
+          renderHeaderStats();
+        });
+        wrap.appendChild(row);
+      });
+      document.getElementById('checklist-count').textContent = `${done} / ${DAILY_MISSIONS.length} 完成`;
+      document.getElementById('checklist-bar').style.width = `${Math.round((done / DAILY_MISSIONS.length) * 100)}%`;
+    }
+
+    const memoEl = document.getElementById('daily-memo');
+    memoEl.value = state.memo || '';
+    memoEl.addEventListener('input', () => {
+      state.memo = memoEl.value;
+      saveState();
+    });
+    document.getElementById('btn-copy-memo').addEventListener('click', () => {
+      const text = memoEl.value.trim() || '我今日想繼續學同 Motoko 溝通嘅日文！';
+      const payload = `幫我解讀／整理呢啲日文筆記，並用廣東話解釋：\n${text}`;
+      copyText(payload, 'memo-toast', '已複製！直接貼返去 chat 俾我就得。');
+    });
+
+    function copyText(txt, toastId, msg) {
+      const toast = document.getElementById(toastId);
+      const show = (m) => {
+        toast.textContent = m;
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 2800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => show(msg)).catch(() => fallbackCopy(txt, show, msg));
+      } else {
+        fallbackCopy(txt, show, msg);
+      }
+    }
+    function fallbackCopy(txt, show, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); show(msg); } catch (e) { show('請手動選取複製'); }
+      document.body.removeChild(ta);
+    }
+
+    // ==============================
+    // TAB 2: FLASHCARDS (SRS + LIST)
+    // ==============================
+    let cardCat = 'all';
+    let cardMode = 'srs';
+    let cardIdx = 0;
+    let cardFlipped = false;
+
+    function getFilteredCards() {
+      const dueOnly = document.getElementById('opt-due').checked;
+      const t = todayStr();
+      return PHRASES.filter(p => {
+        if (cardCat !== 'all' && p.cat !== cardCat) return false;
+        if (dueOnly) {
+          const rec = state.srs[p.id];
+          if (rec && rec.nextDue && rec.nextDue > t) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderCardCategories() {
+      const wrap = document.getElementById('card-cats');
+      wrap.innerHTML = '';
+      CATEGORIES.forEach(c => {
+        const btn = document.createElement('button');
+        const active = cardCat === c.id;
+        btn.className = `px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border cursor-pointer transition ${
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+            : 'bg-[var(--content)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'
+        }`;
+        btn.textContent = c.label;
+        btn.addEventListener('click', () => {
+          cardCat = c.id;
+          cardIdx = 0;
+          cardFlipped = false;
+          renderCardCategories();
+          renderCardsView();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderModeButtons() {
+      document.querySelectorAll('.card-mode-btn').forEach(btn => {
+        const active = btn.dataset.mode === cardMode;
+        btn.className = active
+          ? 'card-mode-btn px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'card-mode-btn px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition text-[var(--muted-foreground)]';
+      });
+    }
+
+    document.querySelectorAll('.card-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        cardMode = btn.dataset.mode;
+        renderModeButtons();
+        renderCardsView();
+      });
+    });
+
+    ['opt-romaji', 'opt-kanji', 'opt-due'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        cardIdx = 0;
+        cardFlipped = false;
+        renderCardsView();
+      });
+    });
+
+    function srsBadgeHtml(id) {
+      const rec = state.srs[id];
+      if (!rec) return `<span class="px-2 py-0.5 rounded-full text-xs bg-[var(--content)] text-[var(--muted-foreground)] border border-[var(--card-border)]">新字卡</span>`;
+      if (rec.level >= 2) return `<span class="px-2 py-0.5 rounded-full text-xs bg-[var(--content)] text-[var(--success)] border border-[var(--success)]">熟記 (${rec.nextDue})</span>`;
+      if (rec.level === 1) return `<span class="px-2 py-0.5 rounded-full text-xs bg-[var(--content)] text-[var(--warning)] border border-[var(--warning)]">有印象</span>`;
+      return `<span class="px-2 py-0.5 rounded-full text-xs bg-[var(--content)] text-[var(--error)] border border-[var(--error)]">需複習</span>`;
+    }
+
+    function renderCardsView() {
+      const srsView = document.getElementById('srs-view');
+      const listView = document.getElementById('list-view');
+      const cards = getFilteredCards();
+      const showRomaji = document.getElementById('opt-romaji').checked;
+      const showKanji = document.getElementById('opt-kanji').checked;
+
+      if (cardMode === 'srs') {
+        srsView.classList.remove('hidden');
+        listView.classList.add('hidden');
+        const box = document.getElementById('srs-card-box');
+        const ctrlF = document.getElementById('srs-controls-front');
+        const ctrlB = document.getElementById('srs-controls-back');
+
+        if (cards.length === 0) {
+          document.getElementById('srs-counter').textContent = '0 / 0 張';
+          document.getElementById('srs-due-badge').textContent = '今日清晒！';
+          box.innerHTML = `<div class="text-center py-10 space-y-2"><div class="text-3xl">🎉</div><div class="font-semibold">呢組字卡今日已經溫晒！</div><div class="text-xs text-[var(--muted-foreground)]">可以取消「只睇待複習」自由重溫，或者轉去下一組。</div></div>`;
+          ctrlF.classList.add('hidden');
+          ctrlB.classList.add('hidden');
+          return;
+        }
+
+        if (cardIdx >= cards.length) cardIdx = 0;
+        if (cardIdx < 0) cardIdx = cards.length - 1;
+        const p = cards[cardIdx];
+        const t = todayStr();
+        const dueCount = cards.filter(c => !state.srs[c.id] || state.srs[c.id].nextDue <= t).length;
+        document.getElementById('srs-counter').textContent = `第 ${cardIdx + 1} / ${cards.length} 張`;
+        document.getElementById('srs-due-badge').textContent = `待複習：${dueCount}`;
+
+        const mainText = showKanji ? p.jp : p.kana;
+        const catName = CATEGORIES.find(c => c.id === p.cat)?.label || '';
+
+        box.className = 'bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 sm:p-8 min-h-[270px] flex flex-col justify-between gap-5 cursor-pointer select-none transition hover:border-[var(--primary)] card-flip-enter';
+
+        if (!cardFlipped) {
+          box.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-[var(--muted-foreground)]">${catName}</span>
+              ${srsBadgeHtml(p.id)}
+            </div>
+            <div class="text-center space-y-3 py-4">
+              <div class="text-2xl sm:text-4xl font-bold leading-snug">${mainText}</div>
+              ${showKanji ? `<div class="text-sm text-[var(--muted-foreground)]">${p.kana}</div>` : ''}
+              ${showRomaji ? `<div class="text-xs sm:text-sm font-mono text-[var(--link)]">${p.romaji}</div>` : ''}
+              <div class="flex justify-center gap-2 pt-2">
+                <button data-speak="normal" class="inline-speak px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-80 cursor-pointer">▶ 正常讀</button>
+                <button data-speak="slow" class="inline-speak px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] border border-[var(--border)] hover:opacity-80 cursor-pointer">🐢 慢速讀</button>
+              </div>
+            </div>
+            <div class="text-center text-xs text-[var(--muted-foreground)]">撳卡片任何位置睇意思同廣東話貼士</div>
+          `;
+          ctrlF.classList.remove('hidden');
+          ctrlB.classList.add('hidden');
+        } else {
+          box.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-[var(--muted-foreground)]">${catName}</span>
+              ${srsBadgeHtml(p.id)}
+            </div>
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xl sm:text-2xl font-bold">${mainText}</div>
+                  <div class="text-xs font-mono text-[var(--link)]">${p.romaji}</div>
+                </div>
+                <button data-speak="normal" class="inline-speak px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] shrink-0 cursor-pointer">▶</button>
+              </div>
+              <div class="text-lg sm:text-xl font-semibold text-[var(--primary)] pt-1 border-t border-[var(--card-border)]">${p.zh}</div>
+              <div class="text-xs sm:text-sm bg-[var(--content)] border border-[var(--card-border)] rounded-xl p-3 space-y-1.5">
+                <div><span class="font-semibold">💡 貼士：</span>${p.tip}</div>
+                <div class="text-[var(--muted-foreground)]"><span class="font-semibold text-[var(--foreground)]">禮貌體／例句：</span>${p.polite}</div>
+              </div>
+            </div>
+            <div class="text-center text-xs text-[var(--muted-foreground)]">誠實揀下面 3 個熟練度，系統會幫你安排幾時再溫</div>
+          `;
+          ctrlF.classList.add('hidden');
+          ctrlB.classList.remove('hidden');
+        }
+
+        box.querySelectorAll('.inline-speak').forEach(b => {
+          b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            speakJP(p.jp, b.dataset.speak === 'slow' ? 0.65 : 0.95);
+          });
+        });
+      } else {
+        srsView.classList.add('hidden');
+        listView.classList.remove('hidden');
+        listView.innerHTML = '';
+        if (cards.length === 0) {
+          listView.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 text-center text-sm text-[var(--muted-foreground)]">暫時冇符合條件嘅字卡。</div>`;
+          return;
+        }
+        cards.forEach(p => {
+          const item = document.createElement('div');
+          item.className = 'bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-4 flex items-start justify-between gap-3';
+          item.innerHTML = `
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-base sm:text-lg font-bold">${showKanji ? p.jp : p.kana}</span>
+                ${srsBadgeHtml(p.id)}
+              </div>
+              ${showRomaji ? `<div class="text-xs font-mono text-[var(--link)]">${p.romaji}</div>` : ''}
+              <div class="text-sm font-medium">${p.zh}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${p.tip}</div>
+            </div>
+            <button class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-80 shrink-0 cursor-pointer">▶</button>
+          `;
+          item.querySelector('button').addEventListener('click', () => speakJP(p.jp, 0.95));
+          listView.appendChild(item);
+        });
+      }
+    }
+
+    document.getElementById('srs-card-box').addEventListener('click', () => {
+      if (getFilteredCards().length === 0) return;
+      cardFlipped = !cardFlipped;
+      renderCardsView();
+    });
+    document.getElementById('btn-srs-flip').addEventListener('click', () => {
+      cardFlipped = true;
+      renderCardsView();
+    });
+    document.getElementById('btn-srs-prev').addEventListener('click', () => {
+      cardIdx--; cardFlipped = false; renderCardsView();
+    });
+    document.getElementById('btn-srs-next').addEventListener('click', () => {
+      cardIdx++; cardFlipped = false; renderCardsView();
+    });
+    document.querySelectorAll('.srs-rate-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cards = getFilteredCards();
+        if (!cards.length) return;
+        const p = cards[cardIdx % cards.length];
+        const t = todayStr();
+        if (btn.dataset.rate === 'again') {
+          state.srs[p.id] = { level: 0, nextDue: t };
+        } else if (btn.dataset.rate === 'good') {
+          state.srs[p.id] = { level: 1, nextDue: addDays(t, 1) };
+        } else {
+          state.srs[p.id] = { level: 2, nextDue: addDays(t, 3) };
+        }
+        saveState();
+        cardFlipped = false;
+        cardIdx = (cardIdx + 1) % Math.max(1, getFilteredCards().length);
+        renderHeaderStats();
+        renderCardsView();
+      });
+    });
+    document.getElementById('btn-srs-reset').addEventListener('click', () => {
+      if (confirm('確定要重設晒所有字卡嘅複習進度嗎？')) {
+        state.srs = {};
+        saveState();
+        cardIdx = 0;
+        cardFlipped = false;
+        renderHeaderStats();
+        renderCardsView();
+      }
+    });
+
+    // Keyboard shortcut for flipping cards
+    document.addEventListener('keydown', (e) => {
+      if (activeTab === 'cards' && cardMode === 'srs' && e.code === 'Space' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'INPUT') {
+        e.preventDefault();
+        cardFlipped = !cardFlipped;
+        renderCardsView();
+      }
+    });
+
+    // ==============================
+    // TAB 3: KANA QUIZ & CHART
+    // ==============================
+    let kanaMode = 'quiz';
+    let quizSet = 'confused';
+    let chartSet = 'hiragana';
+    let currentQ = null;
+    let qAnswered = false;
+
+    function getQuizPool() {
+      if (quizSet === 'hiragana') return HIRAGANA.filter(x => x[0] && x[1]);
+      if (quizSet === 'katakana') return KATAKANA.filter(x => x[0] && x[1]);
+      return CONFUSED_LIST;
+    }
+
+    function renderKanaNav() {
+      document.querySelectorAll('.kana-mode-btn').forEach(btn => {
+        const active = btn.dataset.kmode === kanaMode;
+        btn.className = active
+          ? 'kana-mode-btn px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'kana-mode-btn px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition text-[var(--muted-foreground)]';
+      });
+      document.getElementById('kana-quiz-view').classList.toggle('hidden', kanaMode !== 'quiz');
+      document.getElementById('kana-quiz-filter').classList.toggle('hidden', kanaMode !== 'quiz');
+      document.getElementById('kana-chart-view').classList.toggle('hidden', kanaMode !== 'chart');
+      document.getElementById('kana-chart-filter').classList.toggle('hidden', kanaMode !== 'chart');
+
+      document.querySelectorAll('.kset-btn').forEach(btn => {
+        const active = btn.dataset.kset === quizSet;
+        btn.className = active
+          ? 'kset-btn px-2.5 py-1 rounded-lg border cursor-pointer transition bg-[var(--secondary)] border-[var(--primary)] text-[var(--foreground)] font-medium'
+          : 'kset-btn px-2.5 py-1 rounded-lg border cursor-pointer transition border-[var(--border)] text-[var(--muted-foreground)]';
+      });
+      document.querySelectorAll('.cset-btn').forEach(btn => {
+        const active = btn.dataset.cset === chartSet;
+        btn.className = active
+          ? 'cset-btn px-2.5 py-1 rounded-lg border cursor-pointer transition bg-[var(--secondary)] border-[var(--primary)] text-[var(--foreground)] font-medium'
+          : 'cset-btn px-2.5 py-1 rounded-lg border cursor-pointer transition border-[var(--border)] text-[var(--muted-foreground)]';
+      });
+    }
+
+    function nextKanaQuestion() {
+      const pool = getQuizPool();
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      const opts = new Set([target[1]]);
+      while (opts.size < 4) {
+        const r = pool[Math.floor(Math.random() * pool.length)][1];
+        opts.add(r);
+      }
+      const shuffled = Array.from(opts).sort(() => Math.random() - 0.5);
+      currentQ = { char: target[0], romaji: target[1], options: shuffled };
+      qAnswered = false;
+
+      document.getElementById('kq-badge').textContent = quizSet === 'confused' ? '易混淆字特訓' : (quizSet === 'hiragana' ? '平假名' : '片假名');
+      document.getElementById('kq-score').textContent = `答啱 ${state.kanaStats.right} / ${state.kanaStats.total} · 連勝 ${state.kanaStats.streak}`;
+      document.getElementById('kq-char').textContent = currentQ.char;
+      document.getElementById('kq-feedback').classList.add('hidden');
+      document.getElementById('btn-kq-next').classList.add('hidden');
+
+      const optWrap = document.getElementById('kq-options');
+      optWrap.innerHTML = '';
+      currentQ.options.forEach(o => {
+        const btn = document.createElement('button');
+        btn.className = 'py-3 rounded-xl text-base font-mono font-bold border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition btn-press cursor-pointer';
+        btn.textContent = o;
+        btn.addEventListener('click', () => handleKanaAnswer(o, btn));
+        optWrap.appendChild(btn);
+      });
+    }
+
+    function handleKanaAnswer(choice, btn) {
+      if (qAnswered) return;
+      qAnswered = true;
+      state.kanaStats.total++;
+      const ok = choice === currentQ.romaji;
+      if (ok) {
+        state.kanaStats.right++;
+        state.kanaStats.streak++;
+      } else {
+        state.kanaStats.streak = 0;
+      }
+      saveState();
+
+      document.querySelectorAll('#kq-options button').forEach(b => {
+        if (b.textContent === currentQ.romaji) {
+          b.className = 'py-3 rounded-xl text-base font-mono font-bold border border-[var(--success)] bg-[var(--success)] text-[var(--primary-foreground)]';
+        } else if (b === btn && !ok) {
+          b.className = 'py-3 rounded-xl text-base font-mono font-bold border border-[var(--error)] text-[var(--error)] bg-[var(--content)]';
+        } else {
+          b.className = 'py-3 rounded-xl text-base font-mono font-bold border border-[var(--card-border)] bg-[var(--content)] opacity-50';
+        }
+      });
+
+      speakJP(currentQ.char, 0.85);
+      const fb = document.getElementById('kq-feedback');
+      const tip = KANA_TIPS[currentQ.char] || `記住佢個讀音係「${currentQ.romaji}」，撳上面再聽多一次！`;
+      fb.className = `rounded-xl p-3.5 text-xs sm:text-sm text-left max-w-xl mx-auto border ${
+        ok ? 'border-[var(--success)] bg-[var(--content)]' : 'border-[var(--error)] bg-[var(--content)]'
+      }`;
+      fb.innerHTML = `<div class="font-bold mb-1">${ok ? '✅ 啱咗！' : `❌ 應該係「${currentQ.romaji}」`}</div><div class="text-[var(--muted-foreground)]">${tip}</div>`;
+      fb.classList.remove('hidden');
+
+      document.getElementById('kq-score').textContent = `答啱 ${state.kanaStats.right} / ${state.kanaStats.total} · 連勝 ${state.kanaStats.streak}`;
+      document.getElementById('btn-kq-next').classList.remove('hidden');
+    }
+
+    function renderKanaChart() {
+      const grid = document.getElementById('kana-grid');
+      grid.innerHTML = '';
+      const arr = chartSet === 'hiragana' ? HIRAGANA : KATAKANA;
+      arr.forEach(([ch, ro]) => {
+        if (!ch) {
+          const empty = document.createElement('div');
+          grid.appendChild(empty);
+          return;
+        }
+        const cell = document.createElement('button');
+        cell.className = 'bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] rounded-xl py-2.5 flex flex-col items-center justify-center transition btn-press cursor-pointer';
+        cell.innerHTML = `<span class="text-xl sm:text-2xl font-bold leading-tight">${ch}</span><span class="text-xs font-mono text-[var(--muted-foreground)]">${ro}</span>`;
+        cell.addEventListener('click', () => {
+          speakJP(ch, 0.85);
+          document.getElementById('kc-selected').textContent = `${ch} = ${ro}`;
+          const tipBox = document.getElementById('kana-chart-tip');
+          tipBox.textContent = KANA_TIPS[ch] ? `💡 ${ch} (${ro})：${KANA_TIPS[ch]}` : `🔊 ${ch} 讀音係「${ro}」，跟住讀 3 次！`;
+          tipBox.classList.remove('hidden');
+        });
+        grid.appendChild(cell);
+      });
+    }
+
+    document.querySelectorAll('.kana-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        kanaMode = btn.dataset.kmode;
+        renderKanaNav();
+        if (kanaMode === 'chart') renderKanaChart();
+      });
+    });
+    document.querySelectorAll('.kset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        quizSet = btn.dataset.kset;
+        renderKanaNav();
+        nextKanaQuestion();
+      });
+    });
+    document.querySelectorAll('.cset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        chartSet = btn.dataset.cset;
+        renderKanaNav();
+        renderKanaChart();
+      });
+    });
+    document.getElementById('btn-kq-speak').addEventListener('click', () => {
+      if (currentQ) speakJP(currentQ.char, 0.85);
+    });
+    document.getElementById('btn-kq-next').addEventListener('click', nextKanaQuestion);
+
+    // ==============================
+    // TAB 4: DIALOGUE SIMULATOR
+    // ==============================
+    let activeDlgId = DIALOGUES[0].id;
+    let dlgStepIdx = 0;
+    let dlgHistory = [];
+
+    function renderDialoguePicker() {
+      const wrap = document.getElementById('dialogue-picker');
+      wrap.innerHTML = '';
+      DIALOGUES.forEach(d => {
+        const active = d.id === activeDlgId;
+        const btn = document.createElement('button');
+        btn.className = `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap border cursor-pointer transition ${
+          active
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+            : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'
+        }`;
+        btn.textContent = d.title;
+        btn.addEventListener('click', () => {
+          activeDlgId = d.id;
+          dlgStepIdx = 0;
+          dlgHistory = [];
+          renderDialoguePicker();
+          renderDialogue();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderDialogue() {
+      const d = DIALOGUES.find(x => x.id === activeDlgId);
+      document.getElementById('dlg-title').textContent = d.title;
+      document.getElementById('dlg-desc').textContent = d.desc;
+
+      const msgWrap = document.getElementById('dlg-messages');
+      const choiceWrap = document.getElementById('dlg-choices');
+      const fb = document.getElementById('dlg-feedback');
+      msgWrap.innerHTML = '';
+      choiceWrap.innerHTML = '';
+
+      const partnerName = d.id === 'restaurant' ? '店員' : (d.id === 'sendai_friends' ? 'Motoko 嘅朋友' : 'Motoko');
+
+      dlgHistory.forEach(m => {
+        const row = document.createElement('div');
+        row.className = m.from === 'motoko' ? 'flex justify-start' : 'flex justify-end';
+        const bubble = document.createElement('div');
+        bubble.className = m.from === 'motoko'
+          ? 'max-w-[85%] rounded-2xl rounded-tl-sm px-4 py-2.5 bg-[var(--content)] border border-[var(--border)] space-y-1'
+          : 'max-w-[85%] rounded-2xl rounded-tr-sm px-4 py-2.5 bg-[var(--primary)] text-[var(--primary-foreground)] space-y-1';
+        bubble.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs opacity-75 font-medium">${m.from === 'motoko' ? partnerName : '你'}</span>
+            <button class="dlg-say text-xs opacity-80 hover:opacity-100 cursor-pointer">▶</button>
+          </div>
+          <div class="text-sm sm:text-base font-medium">${m.text}</div>
+          <div class="text-xs opacity-80">${m.zh}</div>
+        `;
+        bubble.querySelector('.dlg-say').addEventListener('click', () => speakJP(m.text, 0.9));
+        row.appendChild(bubble);
+        msgWrap.appendChild(row);
+      });
+
+      if (dlgStepIdx < d.steps.length) {
+        const step = d.steps[dlgStepIdx];
+        // Show current partner prompt if not already last message
+        const last = dlgHistory[dlgHistory.length - 1];
+        if (!last || last.text !== step.motoko) {
+          const row = document.createElement('div');
+          row.className = 'flex justify-start';
+          const bubble = document.createElement('div');
+          bubble.className = 'max-w-[85%] rounded-2xl rounded-tl-sm px-4 py-2.5 bg-[var(--content)] border border-[var(--border)] space-y-1';
+          bubble.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-[var(--muted-foreground)] font-medium">${partnerName}</span>
+              <button class="dlg-say text-xs text-[var(--link)] cursor-pointer">▶ 聽</button>
+            </div>
+            <div class="text-sm sm:text-base font-medium">${step.motoko}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${step.motokoZh}</div>
+          `;
+          bubble.querySelector('.dlg-say').addEventListener('click', () => speakJP(step.motoko, 0.9));
+          row.appendChild(bubble);
+          msgWrap.appendChild(row);
+        }
+
+        const label = document.createElement('div');
+        label.className = 'text-xs text-[var(--muted-foreground)] pb-1';
+        label.textContent = '揀一句最自然嘅回覆：';
+        choiceWrap.appendChild(label);
+
+        step.choices.forEach(c => {
+          const b = document.createElement('button');
+          b.className = 'w-full text-left px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition btn-press cursor-pointer space-y-0.5';
+          b.innerHTML = `<div class="text-sm font-medium">${c.text}</div><div class="text-xs text-[var(--muted-foreground)]">${c.zh}</div>`;
+          b.addEventListener('click', () => {
+            speakJP(c.text, 0.92);
+            fb.className = `rounded-xl p-3.5 text-xs sm:text-sm border ${
+              c.ok ? 'border-[var(--success)] bg-[var(--content)]' : 'border-[var(--warning)] bg-[var(--content)]'
+            }`;
+            fb.innerHTML = `<strong>${c.ok ? '✅ 好自然！' : '💡 可以再好啲：'}</strong>${c.exp}`;
+            fb.classList.remove('hidden');
+
+            if (c.ok) {
+              dlgHistory.push({ from: 'motoko', text: step.motoko, zh: step.motokoZh });
+              dlgHistory.push({ from: 'me', text: c.text, zh: c.zh });
+              dlgStepIdx++;
+              setTimeout(() => renderDialogue(), 450);
+            }
+          });
+          choiceWrap.appendChild(b);
+        });
+      } else {
+        fb.classList.remove('hidden');
+        choiceWrap.innerHTML = `<div class="text-center py-3 space-y-2"><div class="text-sm font-semibold text-[var(--success)]">🎉 完成呢個情景！今日不妨試下同 Motoko 實戰！</div></div>`;
+      }
+    }
+
+    document.getElementById('btn-dlg-restart').addEventListener('click', () => {
+      dlgStepIdx = 0;
+      dlgHistory = [];
+      document.getElementById('dlg-feedback').classList.add('hidden');
+      renderDialogue();
+    });
+
+    // ==============================
+    // TAB 5: ROADMAP
+    // ==============================
+    function renderRoadmap() {
+      const wrap = document.getElementById('roadmap-weeks');
+      wrap.innerHTML = '';
+      let total = 0, done = 0;
+      ROADMAP_WEEKS.forEach(w => {
+        const card = document.createElement('div');
+        card.className = 'rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3.5 space-y-2';
+        card.innerHTML = `<div class="text-sm font-semibold">${w.title}</div>`;
+        const list = document.createElement('div');
+        list.className = 'space-y-1.5';
+        w.items.forEach(it => {
+          total++;
+          const checked = !!state.roadmap[it.id];
+          if (checked) done++;
+          const row = document.createElement('label');
+          row.className = 'flex items-start gap-2.5 text-xs sm:text-sm cursor-pointer';
+          row.innerHTML = `
+            <input type="checkbox" class="mt-0.5 accent-[var(--primary)] w-4 h-4 shrink-0" ${checked ? 'checked' : ''} />
+            <span class="${checked ? 'line-through text-[var(--muted-foreground)]' : ''}">${it.text}</span>
+          `;
+          row.querySelector('input').addEventListener('change', (e) => {
+            state.roadmap[it.id] = e.target.checked;
+            saveState();
+            renderRoadmap();
+          });
+          list.appendChild(row);
+        });
+        card.appendChild(list);
+        wrap.appendChild(card);
+      });
+      document.getElementById('roadmap-progress').textContent = `已完成 ${done} / ${total}`;
+    }
+
+    function renderQuickPrompts() {
+      const wrap = document.getElementById('quick-prompts');
+      wrap.innerHTML = '';
+      QUICK_PROMPTS.forEach(txt => {
+        const btn = document.createElement('button');
+        btn.className = 'text-left text-xs sm:text-sm p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] transition cursor-pointer flex items-center justify-between gap-2';
+        btn.innerHTML = `<span>${txt}</span><span class="text-xs text-[var(--link)] shrink-0">複製</span>`;
+        btn.addEventListener('click', () => copyText(txt, 'prompt-toast', '已複製指令！直接貼返去 chat 就得。'));
+        wrap.appendChild(btn);
+      });
+    }
+
+    // ==============================
+    // INIT
+    // ==============================
+    switchTab('today');
+    renderHeaderStats();
+    renderDailyPhrase();
+    renderChecklist();
+    renderCardCategories();
+    renderModeButtons();
+    renderCardsView();
+    renderKanaNav();
+    nextKanaQuestion();
+    renderDialoguePicker();
+    renderDialogue();
+    renderRoadmap();
+    renderQuickPrompts();
+  </script>
+</body>
+</html>
